@@ -14,7 +14,9 @@ describe('Royal System POS — Core Integration & Business Rules', () => {
 
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'royal-pos-test-'));
-    repo = new RoyalRepository(path.join(tmpDir, 'data', 'royal.db'), path.join(tmpDir, 'vault'));
+    repo = new RoyalRepository(path.join(tmpDir, 'data', 'royal.db'), path.join(tmpDir, 'vault'), {
+      includeDemoData: true,
+    });
   });
 
   afterEach(() => {
@@ -48,9 +50,12 @@ describe('Royal System POS — Core Integration & Business Rules', () => {
     const blocked = repo.auth.authenticateWithPin(cashier.id, '1111');
     expect(blocked.ok).toBe(false);
 
-    // Manager logs in fine
-    const mgrOk = repo.auth.authenticateWithPin(manager.id, '1234');
-    expect(mgrOk.ok).toBe(true);
+    // Managers log in fine
+    const fadiOk = repo.auth.authenticateWithPin(manager.id, '1011');
+    expect(fadiOk.ok).toBe(true);
+    const marcelino = users.find((u) => u.name === 'مارسلينو')!;
+    const marcelinoOk = repo.auth.authenticateWithPin(marcelino.id, '1311');
+    expect(marcelinoOk.ok).toBe(true);
   });
 
   it('prevents deleting or modifying immutable audit logs', () => {
@@ -320,5 +325,42 @@ describe('Royal System POS — Core Integration & Business Rules', () => {
     expect(searchRes.length).toBeGreaterThan(0);
     expect(elapsedMs).toBeLessThan(300);
     expect(formatEgp(180000)).toBe('1,800 ج.م');
+  });
+
+  it('initializes a clean production database without demo records', () => {
+    const prodDir = fs.mkdtempSync(path.join(os.tmpdir(), 'royal-pos-clean-'));
+    try {
+      const cleanRepo = new RoyalRepository(path.join(prodDir, 'data', 'royal.db'), path.join(prodDir, 'vault'));
+      const users = cleanRepo.auth.listUsers(true);
+      expect(users).toHaveLength(2);
+      expect(users.map((u) => u.name)).toEqual(['فادي', 'مارسلينو']);
+      expect(users.every((u) => u.role === 'manager')).toBe(true);
+
+      const tablesToBeEmpty = [
+        'products',
+        'stock_batches',
+        'serial_units',
+        'parties',
+        'sales',
+        'purchases',
+        'shifts',
+        'returns',
+        'expenses',
+        'audit_logs',
+      ];
+      for (const tbl of tablesToBeEmpty) {
+        const cnt = (cleanRepo.db.prepare(`SELECT COUNT(*) as cnt FROM ${tbl}`).get() as { cnt: number }).cnt;
+        expect(cnt).toBe(0);
+      }
+
+      expect(cleanRepo.auth.authenticateWithPin(users[0].id, '1011').ok).toBe(true);
+      expect(cleanRepo.auth.authenticateWithPin(users[1].id, '1311').ok).toBe(true);
+
+      const settings = cleanRepo.shiftsReports.getSettings();
+      expect(settings.shopName).toBe('ROYAL SYSTEM');
+      cleanRepo.close();
+    } finally {
+      fs.rmSync(prodDir, { recursive: true, force: true });
+    }
   });
 });

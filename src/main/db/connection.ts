@@ -5,24 +5,33 @@ import { initializeSchema } from './schema';
 import { hashPin } from '../security/crypto';
 import { DEFAULT_SETTINGS } from '../../shared/constants';
 
-export function openDatabase(dbPath: string): Database.Database {
+export interface SeedOptions {
+  includeDemoData?: boolean;
+}
+
+export function openDatabase(dbPath: string, options?: SeedOptions): Database.Database {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new Database(dbPath);
   initializeSchema(db);
-  seedInitialData(db);
+  seedInitialData(db, options);
   return db;
 }
 
-export function seedInitialData(db: Database.Database): void {
+export function seedInitialData(db: Database.Database, options?: SeedOptions): void {
+  const includeDemo = options?.includeDemoData ?? process.env.ROYAL_SEED_DEMO === '1';
+
   const userCount = (db.prepare('SELECT COUNT(*) as cnt FROM users').get() as { cnt: number }).cnt;
   if (userCount === 0) {
     const insertUser = db.prepare(`
       INSERT INTO users (name, role, pin_hash, max_discount_percent, is_active)
       VALUES (?, ?, ?, ?, 1)
     `);
-    insertUser.run('المدير', 'manager', hashPin('1234'), 100);
-    insertUser.run('أحمد · كاشير', 'cashier', hashPin('1111'), 10);
-    insertUser.run('كريم · أمين المخزن', 'storekeeper', hashPin('2222'), 0);
+    insertUser.run('فادي', 'manager', hashPin('1011'), 100);
+    insertUser.run('مارسلينو', 'manager', hashPin('1311'), 100);
+    if (includeDemo) {
+      insertUser.run('أحمد · كاشير', 'cashier', hashPin('1111'), 10);
+      insertUser.run('كريم · أمين المخزن', 'storekeeper', hashPin('2222'), 0);
+    }
   }
 
   const settingsCount = (db.prepare('SELECT COUNT(*) as cnt FROM settings').get() as { cnt: number }).cnt;
@@ -31,6 +40,10 @@ export function seedInitialData(db: Database.Database): void {
     for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) {
       insertSetting.run(k, JSON.stringify(v));
     }
+  }
+
+  if (!includeDemo) {
+    return;
   }
 
   const productCount = (db.prepare('SELECT COUNT(*) as cnt FROM products').get() as { cnt: number }).cnt;

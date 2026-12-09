@@ -407,6 +407,10 @@ function registerIpcHandlers(): void {
   });
 }
 
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.royalsystem.pos');
+}
+
 app.whenReady().then(() => {
   const userDataDir = app.getPath('userData');
   const dbPath = path.join(userDataDir, 'data', 'royal_system.db');

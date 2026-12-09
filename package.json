@@ -54,6 +54,9 @@
       "dist-electron/**/*",
       "resources/**/*"
     ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
     "extraResources": [
       {
         "from": "docs",

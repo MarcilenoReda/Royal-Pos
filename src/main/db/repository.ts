@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type Database from 'better-sqlite3';
-import { openDatabase } from './connection';
+import { openDatabase, type SeedOptions } from './connection';
 import { getOrCreateMasterKey } from '../security/crypto';
 import { AuthRepository } from './repositories/authRepo';
 import { InventoryRepository } from './repositories/inventoryRepo';
@@ -23,10 +23,11 @@ export class RoyalRepository {
 
   constructor(
     public dbPath: string,
-    public vaultDir: string
+    public vaultDir: string,
+    private seedOptions?: SeedOptions
   ) {
     this.masterKey = getOrCreateMasterKey(vaultDir);
-    this.db = openDatabase(dbPath);
+    this.db = openDatabase(dbPath, seedOptions);
     this.auth = new AuthRepository(this.db);
     this.inventory = new InventoryRepository(this.db, this.auth);
     this.parties = new PartiesRepository(this.db, this.auth);
@@ -43,7 +44,7 @@ export class RoyalRepository {
       // ignore if already closed
     }
     this.masterKey = getOrCreateMasterKey(this.vaultDir);
-    this.db = openDatabase(this.dbPath);
+    this.db = openDatabase(this.dbPath, this.seedOptions);
     this.auth = new AuthRepository(this.db);
     this.inventory = new InventoryRepository(this.db, this.auth);
     this.parties = new PartiesRepository(this.db, this.auth);
