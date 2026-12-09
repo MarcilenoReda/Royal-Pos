@@ -1,0 +1,115 @@
+@import "@fontsource/mada/300.css";
+@import "@fontsource/mada/400.css";
+@import "@fontsource/mada/600.css";
+@import "@fontsource/mada/700.css";
+@import "@fontsource/mada/900.css";
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #0E0D0C;
+    --bg-card: #1F1C18;
+    --bg-cognac: #8A5A36;
+    --accent-gold: #C9A66B;
+    --accent-amber: #E0A55A;
+    --text-ivory: #EFE7DA;
+    --status-green: #6FBF92;
+    --status-red: #C8645A;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: "Mada", system-ui, -apple-system, sans-serif;
+    background-color: #0E0D0C;
+    color: #EFE7DA;
+    direction: rtl;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+/* Carbon fiber texture strictly for Login screen */
+.carbon-fiber-bg {
+  background-color: #0E0D0C;
+  background-image:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.025) 25%, transparent 25%),
+    linear-gradient(225deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%),
+    linear-gradient(45deg, rgba(0, 0, 0, 0.35) 25%, transparent 25%),
+    linear-gradient(315deg, rgba(255, 255, 255, 0.015) 25%, #0E0D0C 25%);
+  background-position: 12px 0, 12px 0, 0 0, 0 0;
+  background-size: 24px 24px;
+}
+
+/* Leather card surface with subtle noise & warm edge */
+.leather-card {
+  background: linear-gradient(180deg, #24201B 0%, #1F1C18 100%);
+  border: 1px solid rgba(201, 166, 107, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 225, 0.04), 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Dashed stitching divider */
+.stitch-divider {
+  border-top: 1px dashed rgba(201, 166, 107, 0.28);
+}
+
+/* Brushed metal secondary button */
+.brushed-btn {
+  background: linear-gradient(180deg, #2A2520 0%, #1C1915 100%);
+  border: 1px solid rgba(201, 166, 107, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  min-height: 48px;
+  transition: all 0.15s ease;
+}
+.brushed-btn:hover:not(:disabled) {
+  border-color: rgba(201, 166, 107, 0.55);
+  background: linear-gradient(180deg, #332D26 0%, #231F1A 100%);
+}
+.brushed-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Primary Champagne Gold CTA */
+.gold-cta {
+  background: linear-gradient(180deg, #D9B87E 0%, #C9A66B 55%, #A98349 100%);
+  color: #0E0D0C;
+  font-weight: 800;
+  border: 1px solid #E5C994;
+  box-shadow: 0 4px 18px rgba(201, 166, 107, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  min-height: 48px;
+  transition: all 0.15s ease;
+}
+.gold-cta:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 24px rgba(224, 165, 90, 0.35);
+}
+.gold-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Warm ambient lighting glow under top bar */
+.ambient-glow-line {
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, rgba(224, 165, 90, 0.25) 20%, #E0A55A 50%, rgba(224, 165, 90, 0.25) 80%, transparent 100%);
+  box-shadow: 0 2px 14px rgba(224, 165, 90, 0.55);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #141210;
+}
+::-webkit-scrollbar-thumb {
+  background: #3B332B;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8A5A36;
+}
